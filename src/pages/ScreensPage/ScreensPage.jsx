@@ -22,6 +22,7 @@ const Container = styled.div`
   background-image: ${({ hasBackground, mobile }) =>
     hasBackground ? `url(${mobile})` : "none"};
   background-size: cover;
+  background-position: center;
   background-repeat: no-repeat;
 
   @media screen and (min-width: 765px) {
@@ -32,8 +33,7 @@ const Container = styled.div`
   }
 
   @media screen and (min-width: 1439px) {
-    width: 1440px;
-
+    width: calc(100vw - 260px);
     max-width: calc(100vw - 260px);
 
     background-image: ${({ hasBackground, desktop }) =>
@@ -133,7 +133,6 @@ const FilterBox = styled.button`
 `;
 
 const ScreensPage = () => {
-  // const { boardId } = useParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const loadCollumn = useSelector(selectedBoardInfo);
   const boardInfo = useSelector(selectedBoardInfo);
@@ -143,7 +142,7 @@ const ScreensPage = () => {
 
   const backgroundID = boardInfo.background;
   const selectedBackground = backgrounds.find(
-    (bg) => bg.id === Number(backgroundID)
+    (bg) => bg.id === Number(backgroundID),
   );
 
   return (
@@ -151,16 +150,14 @@ const ScreensPage = () => {
       hasBackground={Boolean(selectedBackground)}
       desktop={selectedBackground?.desktop}
       tablet={selectedBackground?.tablet}
-      mobile={selectedBackground?.mobile}
-    >
+      mobile={selectedBackground?.mobile}>
       <BoardTitleBox>
         <BoardTitle hasBackground={Boolean(selectedBackground)}>
           {boardInfo.title}
         </BoardTitle>
         <FilterBox
           onClick={openModal}
-          hasBackground={Boolean(selectedBackground)}
-        >
+          hasBackground={Boolean(selectedBackground)}>
           <FilterIcon id="icon-filter" />
           <FilterText>Filters</FilterText>
         </FilterBox>

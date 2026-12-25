@@ -12,7 +12,7 @@ const AddCardForm = ({ closeModal, columnId }) => {
   const initialValues = {
     title: "",
     description: "",
-    labelColor: "#656565", // Цвет по умолчанию для "Without priority"
+    labelColor: "#656565",
     priority: "Without priority",
     deadline: new Date(),
   };
@@ -20,8 +20,13 @@ const AddCardForm = ({ closeModal, columnId }) => {
 
   const startDate = Date.now();
   const validationSchema = Yup.object({
-    title: Yup.string().required("Title is required").min(3),
-    description: Yup.string().required("Description is required").min(3),
+    title: Yup.string()
+      .required("Title is required")
+      .min(3, "Min 3 characters")
+      .max(50, "Max 50 characters"),
+    description: Yup.string()
+      .required("Description is required")
+      .min(3, "Min 3 characters"),
     labelColor: Yup.string().required("Color is required"),
     deadline: Yup.date().required("Deadline is required"),
   });
@@ -30,7 +35,13 @@ const AddCardForm = ({ closeModal, columnId }) => {
 
   const handleSubmit = (values) => {
     const { title, description, deadline, priority } = values;
-    const data = { title, description, deadline, priority };
+    const data = {
+      title,
+      description,
+      deadline:
+        deadline instanceof Date ? deadline.toISOString() : String(deadline),
+      priority,
+    };
     dispatch(addCard({ columnId, data }));
     closeModal();
   };
@@ -47,8 +58,7 @@ const AddCardForm = ({ closeModal, columnId }) => {
       className={s.modalOverlay}
       onClick={(e) => {
         if (e.target === e.currentTarget) closeModal();
-      }}
-    >
+      }}>
       <div className={s.modal}>
         <div className={s.modalcontent}>
           <h2 className={s.title}>Add Card</h2>
@@ -59,8 +69,7 @@ const AddCardForm = ({ closeModal, columnId }) => {
           <Formik
             initialValues={initialValues}
             validationSchema={validationSchema}
-            onSubmit={handleSubmit}
-          >
+            onSubmit={handleSubmit}>
             {({ setFieldValue, values }) => (
               <Form className={s.form}>
                 <div className={s.input}>
@@ -94,8 +103,7 @@ const AddCardForm = ({ closeModal, columnId }) => {
                         key={color}
                         className={`${s.colorLabel} ${
                           values.labelColor === color ? s.selectedColor : ""
-                        }`}
-                      >
+                        }`}>
                         <Field
                           type="radio"
                           name="labelColor"

@@ -34,7 +34,8 @@
 @media screen and (min-width: 1439px) {
   .container {
     margin-top: 281px;
-    margin-left: 347px;
-    margin-right: 347px;
+    max-width: 486px;
+    margin-left: auto;
+    margin-right: auto;
   }
 }

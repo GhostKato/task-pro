@@ -7,44 +7,66 @@ import SvgIcon from "../SvgIcon/SvgIcon.jsx";
 import { useDispatch } from "react-redux";
 import { updateCard } from "../../redux/cards/operations.js";
 
+const labelOptions = [
+  { color: "#8fa1d0", priority: "Low" },
+  { color: "#e09cb5", priority: "Medium" },
+  { color: "#bedbb0", priority: "High" },
+  { color: "#656565", priority: "Without priority" },
+];
+
+const parseDeadline = (value) => {
+  if (!value) return new Date();
+  if (value instanceof Date) return value;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+};
+
 const EditCardForm = ({ cardInfo, closeModal, cardId }) => {
+  const initialColor =
+    labelOptions.find((opt) => opt.priority === cardInfo.priority)?.color ||
+    "#656565";
+
   const initialValues = {
     title: cardInfo.title,
     description: cardInfo.description,
-
-    priority: cardInfo.priority,
-    deadline: cardInfo.deadline,
+    labelColor: initialColor,
+    priority: cardInfo.priority || "Without priority",
+    deadline: parseDeadline(cardInfo.deadline),
   };
-  console.log();
 
   const startDate = Date.now();
   const validationSchema = Yup.object({
-    title: Yup.string().min(3).required("Title is required"),
-    description: Yup.string().required("Description is required"),
+    title: Yup.string()
+      .min(3, "Min 3 characters")
+      .max(50, "Max 50 characters")
+      .required("Title is required"),
+    description: Yup.string()
+      .min(3, "Min 3 characters")
+      .required("Description is required"),
     labelColor: Yup.string(),
     deadline: Yup.date(),
   });
   const dispatch = useDispatch();
+
   const handleSubmit = (values) => {
     const { title, description, deadline, priority } = values;
-    const data = { title, description, deadline, priority };
+    const data = {
+      title,
+      description,
+      deadline:
+        deadline instanceof Date ? deadline.toISOString() : String(deadline),
+      priority,
+    };
     dispatch(updateCard({ cardId, data }));
     closeModal();
   };
-  const labelOptions = [
-    { color: "#8fa1d0", priority: "Low" },
-    { color: "#e09cb5", priority: "Medium" },
-    { color: "#bedbb0", priority: "High" },
-    { color: "#656565", priority: "Without priority" },
-  ];
 
   return (
     <div
       className={s.modalOverlay}
       onClick={(e) => {
         if (e.target === e.currentTarget) closeModal();
-      }}
-    >
+      }}>
       <div className={s.modal}>
         <div className={s.modalcontent}>
           <h2 className={s.title}>Edit Card</h2>
@@ -55,8 +77,7 @@ const EditCardForm = ({ cardInfo, closeModal, cardId }) => {
           <Formik
             initialValues={initialValues}
             validationSchema={validationSchema}
-            onSubmit={handleSubmit}
-          >
+            onSubmit={handleSubmit}>
             {({ setFieldValue, values }) => (
               <Form className={s.form}>
                 <div className={s.input}>
@@ -89,9 +110,8 @@ const EditCardForm = ({ cardInfo, closeModal, cardId }) => {
                       <label
                         key={color}
                         className={`${s.colorLabel} ${
-                          values.labelColor === color ? s.selectedColor : ""
-                        }`}
-                      >
+                          values.priority === priority ? s.selectedColor : ""
+                        }`}>
                         <Field
                           type="radio"
                           name="labelColor"
@@ -114,7 +134,7 @@ const EditCardForm = ({ cardInfo, closeModal, cardId }) => {
                 <div className={s.input}>
                   <label htmlFor="deadline">Deadline</label>
                   <DatePicker
-                    selected={values.deadline}
+                    selected={parseDeadline(values.deadline)}
                     onChange={(date) => setFieldValue("deadline", date)}
                     placeholderText="Select Date"
                     dateFormat="EEEE, MMMM dd"

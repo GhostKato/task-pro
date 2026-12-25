@@ -1,12 +1,19 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { taskProApi } from "../../config/taskProApi";
+import { taskProApi, setAuthHeader } from "../../config/taskProApi";
 import { toast } from "react-toastify";
 
-// POST cards - Додає нову картку до дошки з ідентифікатором boardId. Дані картки передаються в data.
+const applyAuthToken = (thunkAPI) => {
+  const token = thunkAPI.getState().auth?.token;
+  if (token) {
+    setAuthHeader(token);
+  }
+};
+
 export const addCard = createAsyncThunk(
   "cards/addCard",
   async ({ columnId, data }, thunkAPI) => {
     try {
+      applyAuthToken(thunkAPI);
       const response = await taskProApi.post(`/cards/${columnId}`, data);
 
       toast.success("The card is created!", {
@@ -35,14 +42,15 @@ export const addCard = createAsyncThunk(
 
       return thunkAPI.rejectWithValue(error.message);
     }
-  }
+  },
 );
 
-// PUT cards/:id - Оновлює існуючу картку за її ID (cardId) з новими даними (data).
+// PATCH cards/:id - Оновлює існуючу картку за її ID (cardId) з новими даними (data).
 export const updateCard = createAsyncThunk(
   "cards/updateCard",
   async ({ cardId, data }, thunkAPI) => {
     try {
+      applyAuthToken(thunkAPI);
       const response = await taskProApi.patch(`/cards/${cardId}`, data);
 
       toast.success("Card updated!", {
@@ -71,14 +79,14 @@ export const updateCard = createAsyncThunk(
 
       return thunkAPI.rejectWithValue(error.message);
     }
-  }
+  },
 );
 
-// DELETE cards/:id - Видаляє картку за її ID (cardId).
 export const deleteCard = createAsyncThunk(
   "cards/deleteCard",
   async (cardId, thunkAPI) => {
     try {
+      applyAuthToken(thunkAPI);
       await taskProApi.delete(`/cards/${cardId}`);
 
       toast.success("Card removed!", {
@@ -92,7 +100,7 @@ export const deleteCard = createAsyncThunk(
         theme: "light",
       });
 
-      return cardId; // Повертаємо ID для видалення з локального стану
+      return cardId;
     } catch (error) {
       toast.error("Error, please try again later!", {
         position: "top-right",
@@ -107,28 +115,14 @@ export const deleteCard = createAsyncThunk(
 
       return thunkAPI.rejectWithValue(error.message);
     }
-  }
+  },
 );
 
-// PATCH cards/:id - Застосовує часткові зміни до картки за її ID (cardId) з новими даними (data).
-// export const replaceCard = createAsyncThunk(
-//   "cards/replaceCard",
-//   async ({ cardId, newColumnId, columnId }, thunkAPI) => {
-//     try {
-//       const data = { columnId: newColumnId };
-//
-
-//       const response = await taskProApi.patch(`/cards/replace/${cardId}`, data);
-//       return response.data;
-//     } catch (error) {
-//       return thunkAPI.rejectWithValue(error.message);
-//     }
-//   }
-// );
 export const replaceCard = createAsyncThunk(
   "cards/replaceCard",
   async ({ cardId, newColumnId, columnId }, thunkAPI) => {
     try {
+      applyAuthToken(thunkAPI);
       const data = { columnId: newColumnId };
 
       const response = await taskProApi.patch(`/cards/replace/${cardId}`, data);
@@ -144,7 +138,6 @@ export const replaceCard = createAsyncThunk(
         theme: "light",
       });
 
-      // Додаємо старий columnId до об'єкта, щоб передати його в slice
       return { ...response.data, oldColumnId: columnId };
     } catch (error) {
       toast.error("Error, please try again later!", {
@@ -160,5 +153,5 @@ export const replaceCard = createAsyncThunk(
 
       return thunkAPI.rejectWithValue(error.message);
     }
-  }
+  },
 );
